@@ -1,3 +1,19 @@
 spring:
   application:
     name: mailing-backend
+
+
+  #Aqui va la configuracion para mi base de datos de postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/BelseMailing
+    username: postgres
+    password: "fran123"
+
+  jpa:
+    # Hibernate traduce de java a sql
+    hibernate:
+      #Data Definition Language. Son las instrucciones que modifican la estructura de una base
+      #Con esto le decimos que no cambie mis tablas
+      ddl-auto: none
+    show-sql: true
+
