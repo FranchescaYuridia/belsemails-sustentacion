@@ -18,30 +18,33 @@ public class TemplateController {
         this.templateService = templateService;
     }
 
-    @GetMapping("")
-    public List<Template> getAll(){
-        return templateService.getAll();
+    @GetMapping
+    public ResponseEntity<List<Template>> getAll(){
+        List<Template> templates = this.templateService.getAll();
+        return ResponseEntity.ok(templates);
     }
 
     @GetMapping("/{id}")
-    public Template getById(@PathVariable Integer id){
-        return templateService.getById(id);
+    public ResponseEntity<Template> getById(@PathVariable Integer id){
+        Template template = this.templateService.getById(id);
+        return ResponseEntity.ok(template);
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Template create(@RequestBody TemplateRequest request){
-        return templateService.create(request);
+    public ResponseEntity<Template> create(@RequestBody TemplateRequest request){
+        Template createdTemplate = this.templateService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdTemplate);
     }
 
     @PutMapping("/{id}")
-    public Template update(@PathVariable Integer id, @RequestBody TemplateRequest request){
-        return templateService.update(id, request);
-    }
+    public ResponseEntity<Template> update(@PathVariable Integer id, @RequestBody TemplateRequest request){
+        Template updatedTemplate = this.templateService.update(id, request);
+        return ResponseEntity.ok(updatedTemplate);
+}
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Integer id){
-        templateService.delete(id);
+    public ResponseEntity<Void> delete (@PathVariable Integer id){
+        this.templateService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

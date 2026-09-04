@@ -24,7 +24,7 @@ public class Template {
     @Column(name="template_name",nullable=false)
     public String templateName;
 
-    @Column(name="html_structure",nullable=false, columnDefinition = "TEXT")
+    @Column(name="html_structure", columnDefinition = "TEXT")
     public String htmlStructure;
 
     @Column(name = "description")
