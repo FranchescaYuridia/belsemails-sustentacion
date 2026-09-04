@@ -14,6 +14,6 @@ spring:
     hibernate:
       #Data Definition Language. Son las instrucciones que modifican la estructura de una base
       #Con esto le decimos que no cambie mis tablas
-      ddl-auto: none
+      ddl-auto: update
     show-sql: true
 

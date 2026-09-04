@@ -2,6 +2,7 @@ package com.belsemerch.mailing.web.controller;
 
 import com.belsemerch.mailing.persistence.entity.Template;
 import com.belsemerch.mailing.service.TemplateService;
+import com.belsemerch.mailing.web.dto.TemplateRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,13 +30,13 @@ public class TemplateController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Template create(@RequestBody Template template){
-        return templateService.create(template);
+    public Template create(@RequestBody TemplateRequest request){
+        return templateService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Template update(@PathVariable Integer id, @RequestBody Template template){
-        return templateService.update(id, template);
+    public Template update(@PathVariable Integer id, @RequestBody TemplateRequest request){
+        return templateService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
