@@ -1,4 +1,4 @@
-package com.belsemerch.mailing.web.dto;
+package com.belsemerch.mailing.service.dto;
 
 import com.belsemerch.mailing.persistence.enums.TemplateStatus;
 import lombok.Data;

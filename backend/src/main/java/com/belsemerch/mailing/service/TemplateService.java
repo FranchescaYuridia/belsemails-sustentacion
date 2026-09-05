@@ -1,11 +1,14 @@
 package com.belsemerch.mailing.service;
 
+import com.belsemerch.mailing.exception.InvalidTemplateException;
+import com.belsemerch.mailing.exception.TemplateNotFoundException;
 import com.belsemerch.mailing.persistence.entity.Template;
 import com.belsemerch.mailing.persistence.entity.Variable;
 import com.belsemerch.mailing.persistence.enums.TemplateStatus;
 import com.belsemerch.mailing.persistence.repository.TemplateRepository;
 import com.belsemerch.mailing.persistence.repository.VariableRepository;
-import com.belsemerch.mailing.web.dto.TemplateRequest;
+import com.belsemerch.mailing.service.dto.TemplateRequest;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,15 +20,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
+@RequiredArgsConstructor
 public class TemplateService {
     private final TemplateRepository templateRepository;
     private final VariableRepository variableRepository;
     private static final String VARIABLE_FORMAT = "\\{\\{([A-Z_]+)\\}\\}";
-
-    public TemplateService(TemplateRepository templateRepository, VariableRepository variableRepository) {
-        this.templateRepository = templateRepository;
-        this.variableRepository = variableRepository;
-    }
 
 
     public List<Template> getAll() {
@@ -33,19 +32,13 @@ public class TemplateService {
     }
 
     public Template getById(Integer id) {
-        return templateRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Template not found"));
+        return templateRepository.findById(id)
+                .orElseThrow(() -> new TemplateNotFoundException("Template doesn't exist, id: " + id));
     }
 
     public Template create(TemplateRequest request) {
-
-        //Antes de crear una plantilla se valida que tenga todos los datos necesarios
-        validateRequiredData(request);
-        //Aqui buscamos las variables usadas en la estructura HTML
         Set<Variable> variables = findVariablesUsedInHtml(request.getHtmlStructure());
-
-        if (request.getStatus() == TemplateStatus.READY && variables.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ready template must contain at least one variable");
-        }
+        validateRequiredData(request,variables);
 
         Template template = new Template();
         template.setTemplateName(request.getTemplateName());
@@ -60,9 +53,7 @@ public class TemplateService {
         Template existingTemplate = getById(id);
         Set<Variable> variables = findVariablesUsedInHtml(request.getHtmlStructure());
 
-        if (request.getStatus() == TemplateStatus.READY && variables.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Template must contain at least one variable");
-        }
+        validateRequiredData(request,variables);
 
         existingTemplate.setTemplateName(request.getTemplateName());
         existingTemplate.setDescription(request.getDescription());
@@ -73,21 +64,38 @@ public class TemplateService {
     }
 
     public void delete(Integer id) {
-        templateRepository.deleteById(id);
+        Template template = getById(id);
+        templateRepository.delete(template);
     }
 
-    private void validateRequiredData(TemplateRequest request) {
+
+    private void validateRequiredData(TemplateRequest request, Set<Variable> variables) {
 
         if (request.getStatus() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Template status is required");
+            throw new InvalidTemplateException("Template status is required");
         }
 
-        if (request.getStatus() == TemplateStatus.READY && (request.getTemplateName() == null || request.getTemplateName().isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ready template must have a name");
-        }
+        if (request.getStatus() == TemplateStatus.READY) {
 
-        if (request.getStatus() == TemplateStatus.READY && (request.getHtmlStructure() == null || request.getHtmlStructure().isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ready template must have HTML content");
+            if (request.getTemplateName() == null
+                    || request.getTemplateName().isBlank()) {
+                throw new InvalidTemplateException(
+                        "Ready template must have a name"
+                );
+            }
+
+            if (request.getHtmlStructure() == null
+                    || request.getHtmlStructure().isBlank()) {
+                throw new InvalidTemplateException(
+                        "Ready template must have HTML content"
+                );
+            }
+
+            if (variables.isEmpty()) {
+                throw new InvalidTemplateException(
+                        "Ready template must contain at least one variable"
+                );
+            }
         }
     }
 
