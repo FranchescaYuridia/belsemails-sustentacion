@@ -1,7 +1,7 @@
 package com.belsemerch.mailing.service;
 
-import com.belsemerch.mailing.exception.InvalidTemplateException;
-import com.belsemerch.mailing.exception.TemplateNotFoundException;
+import com.belsemerch.mailing.exception.badRequest.InvalidTemplateException;
+import com.belsemerch.mailing.exception.notFound.TemplateNotFoundException;
 import com.belsemerch.mailing.persistence.entity.Template;
 import com.belsemerch.mailing.persistence.entity.Variable;
 import com.belsemerch.mailing.persistence.enums.TemplateStatus;
