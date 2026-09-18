@@ -2,7 +2,6 @@ spring:
   application:
     name: mailing-backend
 
-
   #Aqui va la configuracion para mi base de datos de postgres
   datasource:
     url: jdbc:postgresql://localhost:5432/BelseMailing
@@ -16,4 +15,8 @@ spring:
       #Con esto le decimos que no cambie mis tablas
       ddl-auto: update
     show-sql: true
+
+server:
+  servlet:
+    context-path: /api/v1
 
