@@ -8,6 +8,7 @@ import com.belsemerch.mailing.persistence.enums.TemplateStatus;
 import com.belsemerch.mailing.persistence.repository.TemplateRepository;
 import com.belsemerch.mailing.persistence.repository.VariableRepository;
 import com.belsemerch.mailing.service.dto.TemplateRequest;
+import com.belsemerch.mailing.service.dto.TemplateResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,16 +29,24 @@ public class TemplateService {
     private static final String VARIABLE_FORMAT = "\\{\\{([A-Z_]+)\\}\\}";
 
 
-    public List<Template> getAll() {
-        return this.templateRepository.findAll();
+    public List<TemplateResponse> getAll() {
+        return this.templateRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Template getById(Integer id) {
+    public Template findById(Integer id) {
         return templateRepository.findById(id)
                 .orElseThrow(() -> new TemplateNotFoundException("Template doesn't exist, id: " + id));
     }
 
-    public Template create(TemplateRequest request) {
+    public TemplateResponse getById(Integer id) {
+        Template template = findById(id);
+        return toResponse(template);
+    }
+
+    public TemplateResponse create(TemplateRequest request) {
         Set<Variable> variables = findVariablesUsedInHtml(request.getHtmlStructure());
         validateRequiredData(request,variables);
 
@@ -46,11 +56,12 @@ public class TemplateService {
         template.setHtmlStructure(request.getHtmlStructure());
         template.setStatus(request.getStatus());
         template.setVariables(variables);
-        return templateRepository.save(template);
+        Template savedTemplate = templateRepository.save(template);
+        return toResponse(savedTemplate);
     }
 
-    public Template update(Integer id, TemplateRequest request) {
-        Template existingTemplate = getById(id);
+    public TemplateResponse update(Integer id, TemplateRequest request) {
+        Template existingTemplate = findById(id);
         Set<Variable> variables = findVariablesUsedInHtml(request.getHtmlStructure());
 
         validateRequiredData(request,variables);
@@ -60,11 +71,13 @@ public class TemplateService {
         existingTemplate.setHtmlStructure(request.getHtmlStructure());
         existingTemplate.setStatus(request.getStatus());
         existingTemplate.setVariables(variables);
-        return templateRepository.save(existingTemplate);
+        Template updatedTemplate = templateRepository.save(existingTemplate);
+
+        return toResponse(updatedTemplate);
     }
 
     public void delete(Integer id) {
-        Template template = getById(id);
+        Template template = findById(id);
         templateRepository.delete(template);
     }
 
@@ -124,5 +137,20 @@ public class TemplateService {
         return foundVariables;
     }
 
+    //Metodo para convertir la entidad a un dto
+    private TemplateResponse toResponse(Template template) {
+        Set<String> variableNames = template.getVariables()
+                .stream()
+                .map(Variable::getVariableName)
+                .collect(Collectors.toSet());
 
+        return new TemplateResponse(
+                template.getTemplateId(),
+                template.getTemplateName(),
+                template.getDescription(),
+                template.getHtmlStructure(),
+                template.getStatus(),
+                variableNames
+        );
+    }
 }
