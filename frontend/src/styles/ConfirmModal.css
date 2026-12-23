@@ -1,0 +1,82 @@
+.delete-modal-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.delete-modal {
+  width: min(560px, 100%);
+  padding: 40px;
+
+  border-radius: 24px;
+  background-color: white;
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
+
+  text-align: center;
+}
+
+.delete-modal p {
+  margin: 0 0 32px;
+
+  color: #222222;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.modal-cancel-button,
+.modal-delete-button {
+  min-width: 150px;
+  padding: 12px 24px;
+
+  border: none;
+  border-radius: 24px;
+
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.modal-cancel-button {
+  background-color: #dddddd;
+  color: #333333;
+}
+
+.modal-delete-button {
+  background-color: #3fc3c1;
+  color: white;
+}
+
+.modal-cancel-button:hover {
+  background-color: #cccccc;
+}
+
+.modal-delete-button:hover {
+  background-color: #32aaa8;
+}
+
+@media (max-width: 520px) {
+  .delete-modal {
+    padding: 30px 20px;
+  }
+
+  .delete-modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-cancel-button,
+  .modal-delete-button {
+    width: 100%;
+  }
+}

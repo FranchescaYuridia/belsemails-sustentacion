@@ -1,0 +1,276 @@
+.template-editor {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(400px, 1fr);
+  gap: 30px;
+  width: 100%;
+}
+
+.editor-panel,
+.preview-panel {
+  padding: 24px;
+  border-radius: 18px;
+  background-color: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.editor-panel,
+.preview-panel {
+  padding: 24px;
+  border: 1px solid #e1e1e1;
+  border-radius: 18px;
+  background-color: #f3f3f3;
+  box-shadow: none;
+}
+
+.editor-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.editor-tools button {
+  padding: 11px;
+  border: none;
+  border-radius: 20px;
+  background-color: #3fc3c1;
+  color: white;
+}
+
+.editor-tools button:hover {
+  background-color: #32aaa8;
+}
+
+.editor-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.editor-block {
+  padding: 16px;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  background-color: #fafafa;
+}
+
+.editor-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.editor-block label {
+  display: block;
+  margin: 12px 0 6px;
+  color: #444444;
+  font-size: 14px;
+}
+
+.editor-block input,
+.editor-block textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+}
+
+.editor-block textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.remove-block-button {
+  border: none;
+  background-color: transparent;
+  color: #c94848;
+}
+
+.editor-empty {
+  color: #777777;
+  text-align: center;
+}
+
+.editor-preview-frame {
+  width: 100%;
+  height: 520px;
+  border: 1px solid #cccccc;
+  border-radius: 10px;
+  background-color: white;
+}
+
+@media (max-width: 1000px) {
+  .template-editor {
+    grid-template-columns: 1fr;
+  }
+}
+
+.editor-variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.editor-variables button {
+  padding: 9px 14px;
+  border: 1px solid #8bcfcd;
+  border-radius: 18px;
+  background-color: #e6f7f6;
+  color: #287d7b;
+  font-size: 14px;
+  cursor: grab;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.editor-variables button:hover {
+  background-color: #d3f0ef;
+  transform: translateY(-1px);
+}
+
+.editor-variables button:active {
+  cursor: grabbing;
+}
+
+.preview-canvas {
+  min-height: 520px;
+  padding: 35px;
+  border: 1px solid #d5d5d5;
+  border-radius: 14px;
+  background-color: white;
+}
+
+.canvas-empty {
+  margin-top: 190px;
+  color: #999999;
+  text-align: center;
+}
+
+.canvas-block {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 12px 42px 12px 45px;
+  border: 1px dashed transparent;
+  border-radius: 10px;
+}
+
+.canvas-block:hover {
+  border-color: #8bcfcd;
+  background-color: #f4fbfb;
+}
+
+.canvas-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background-color: #f6dada;
+  color: #b63e3e;
+  cursor: pointer;
+}
+
+.canvas-title,
+.canvas-text {
+  width: 100%;
+  border: none;
+  background-color: transparent;
+  outline: none;
+}
+
+.canvas-title {
+  font-size: 30px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.canvas-text {
+  min-height: 80px;
+  overflow: hidden;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.canvas-campaign-content {
+  padding: 30px;
+  border: 2px dashed #8bcfcd;
+  border-radius: 12px;
+  background-color: #eefafa;
+  color: #287d7b;
+  text-align: center;
+}
+
+.canvas-campaign-title {
+  padding: 18px 24px;
+  border: 2px dashed #76cecc;
+  border-radius: 14px;
+  background-color: #eaf8f7;
+  color: #287d7b;
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.canvas-text {
+  min-height: 44px;
+  height: auto;
+  field-sizing: content;
+  overflow: hidden;
+  resize: none;
+}
+
+.canvas-image-editor input,
+.canvas-button-editor input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+}
+
+.canvas-image-editor img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.canvas-button-editor span {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 0;
+  padding: 11px 26px;
+  border-radius: 22px;
+  background-color: #3fc3c1;
+  color: white;
+}
+
+.canvas-drag-handle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: #7a9998;
+  font-size: 22px;
+  cursor: grab;
+  user-select: none;
+}
+
+.canvas-drag-handle:active {
+  cursor: grabbing;
+}
+
+.section-error {
+  border: 2px solid #d9534f !important;
+  background-color: #fff5f5;
+}
+
+.editor-tools button.tool-error {
+  border: 2px solid #d9534f;
+  background-color: #fff0f0;
+  color: #c83f3f;
+}

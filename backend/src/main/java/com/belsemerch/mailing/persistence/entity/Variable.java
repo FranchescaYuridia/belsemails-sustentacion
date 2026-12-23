@@ -14,8 +14,8 @@ public class Variable {
     @Id
     @Column(name="variable_id", nullable=false)
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    public int variableId;
+    private int variableId;
 
-    @Column(name="variable_name", nullable=false)
-    public String variableName;
+    @Column(name="variable_name", nullable=false,length = 255)
+    private String variableName;
 }

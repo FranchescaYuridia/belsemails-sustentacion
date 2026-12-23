@@ -4,6 +4,14 @@ backend/target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Secretos locales (nunca subir a git) ###
+backend/src/main/resources/application-local.yaml
+.env
+.env.local
+frontend/.env.local
+hosting/.env
+hosting/app.jar
+
 ### STS ###
 .apt_generated
 .classpath

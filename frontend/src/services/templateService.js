@@ -1,8 +1,12 @@
+import { apiFetch } from "./apiClient";
+import { getErrorMessage } from "./httpHelpers";
+import { API_BASE_URL } from "../config";
+
 //Este archivo se comunica con spring
-const API_URL = "http://localhost:8080/api/v1/templates";
+const API_URL = `${API_BASE_URL}/templates`;
 
 export async function getTemplates() {
-  const response = await fetch(API_URL);
+  const response = await apiFetch(API_URL);
 
   if (!response.ok) {
     throw new Error("No se pudieron obtener las plantillas");
@@ -12,7 +16,7 @@ export async function getTemplates() {
 }
 
 export async function createTemplate(templateRequest) {
-  const response = await fetch(API_URL, {
+  const response = await apiFetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -22,14 +26,19 @@ export async function createTemplate(templateRequest) {
   });
 
   if (!response.ok) {
-    throw new Error("No se pudo crear la plantilla");
+    const message = await getErrorMessage(
+      response,
+      "No se pudo crear la plantilla"
+    );
+
+    throw new Error(message);
   }
 
   return response.json();
 }
 
 export async function updateTemplate(templateId, templateRequest) {
-  const response = await fetch(`${API_URL}/${templateId}`, {
+  const response = await apiFetch(`${API_URL}/${templateId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -38,24 +47,32 @@ export async function updateTemplate(templateId, templateRequest) {
   });
 
   if (!response.ok) {
-    throw new Error("No se pudo actualizar la plantilla");
+    const message = await getErrorMessage(
+      response,
+      "No se pudo actualizar la plantilla"
+    );
+
+    throw new Error(message);
   }
 
   return response.json();
 }
 
 export async function deleteTemplate(templateId) {
-  const response = await fetch(`${API_URL}/${templateId}`, {
+  const response = await apiFetch(`${API_URL}/${templateId}`, {
     method: "DELETE"
   });
 
   if (!response.ok) {
-    throw new Error("No se pudo eliminar la plantilla");
+    // El backend explica el motivo (por ejemplo, "la plantilla esta en uso por campañas").
+    throw new Error(
+      await getErrorMessage(response, "No se pudo eliminar la plantilla")
+    );
   }
 }
 
 export async function getTemplateById(templateId) {
-  const response = await fetch(`${API_URL}/${templateId}`);
+  const response = await apiFetch(`${API_URL}/${templateId}`);
 
   if (!response.ok) {
     throw new Error("No se pudo obtener la plantilla");

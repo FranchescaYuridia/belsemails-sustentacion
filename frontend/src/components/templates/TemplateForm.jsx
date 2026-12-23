@@ -1,16 +1,79 @@
-import { useState } from "react";
-import { createTemplate } from "../../services/templateService";
+import { useEffect,useState } from "react";
+import TemplateEditor from "./TemplateEditor";
+import { validateTemplate } from "../../utils/templateValidation";
+import "../../styles/TemplateForm.css";
+import { Link } from "react-router";
 
-//Esto contiene el formulario y guarda temporalmente lo que le paso
-function TemplateForm() {
-  const [templateName, setTemplateName] = useState("");
-  const [description, setDescription] = useState("");
-  const [htmlStructure, setHtmlStructure] = useState("");
-  const [status, setStatus] = useState("DRAFT");
+
+function TemplateForm({
+  initialData,
+  onSubmit,
+  submitLabel
+}) {
+  const [templateName, setTemplateName] = useState(
+    initialData?.templateName ?? ""
+  );
+
+  const [description, setDescription] = useState(
+    initialData?.description ?? ""
+  );
+
+  const [htmlStructure, setHtmlStructure] = useState(
+    initialData?.htmlStructure ?? ""
+  );
+
+  const [status, setStatus] = useState(
+    initialData?.status ?? "DRAFT"
+  );
+
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+  if (!message) return;
+
+  const timer = setTimeout(() => {
+    setMessage("");
+  }, 3500);
+
+  return () => clearTimeout(timer);
+}, [message]);
+
+
+  function handleHtmlChange(newHtml) {
+    setHtmlStructure(newHtml);
+
+    setErrors((currentErrors) => {
+      if (Object.keys(currentErrors).length === 0) {
+        return currentErrors;
+      }
+
+      return validateTemplate({
+        templateName,
+        htmlStructure: newHtml,
+        status
+      });
+    });
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    const validationErrors = validateTemplate({
+      templateName,
+      htmlStructure,
+      status
+    });
+
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setMessage(
+        "No se pudo guardar: revisa los campos marcados."
+      );
+      return;
+    }
 
     const templateRequest = {
       templateName,
@@ -19,69 +82,122 @@ function TemplateForm() {
       status
     };
 
-    try {
-      await createTemplate(templateRequest);
-      setMessage("Plantilla creada correctamente");
+    const confirmed = window.confirm(
+      "¿Estás segura de guardar esta plantilla?"
+    );
 
-      setTemplateName("");
-      setDescription("");
-      setHtmlStructure("");
-      setStatus("DRAFT");
+    if (!confirmed) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await onSubmit(templateRequest);
+      setMessage("Plantilla guardada correctamente");
     } catch (error) {
       setMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
-        <label htmlFor="templateName">Nombre</label>
+<form
+  className="template-form"
+  onSubmit={handleSubmit}
+>
+  <div className="template-form-top">
+    <div className="template-name-field">
+      <label htmlFor="templateName">Nombre</label>
 
-        <input
-          id="templateName"
-          type="text"
-          value={templateName}
-          onChange={(event) => setTemplateName(event.target.value)}
-        />
-      </div>
+      <input
+        className={errors.templateName ? "field-error" : ""}
+        id="templateName"
+        type="text"
+        value={templateName}
+        onChange={(event) => {
+          setTemplateName(event.target.value);
 
-      <div>
-        <label htmlFor="description">Descripción</label>
+          setErrors((currentErrors) => ({
+            ...currentErrors,
+            templateName: undefined
+          }));
+        }}
+      />
+      {errors.templateName && (
+      <p className="validation-message">
+        {errors.templateName}
+      </p>
+      )}
+    </div>
 
-        <textarea
-          id="description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-      </div>
+    <div className="template-status-field">
+      <label htmlFor="status">Estado</label>
 
-      <div>
-        <label htmlFor="htmlStructure">Estructura HTML</label>
+      <select
+        id="status"
+        value={status}
+        onChange={(event) =>
+          setStatus(event.target.value)
+        }
+      >
+        <option value="DRAFT">Borrador</option>
+        <option value="READY">Lista</option>
+      </select>
+    </div>
 
-        <textarea
-          id="htmlStructure"
-          value={htmlStructure}
-          onChange={(event) => setHtmlStructure(event.target.value)}
-        />
-      </div>
+    <div className="template-form-actions">
+      <button
+        className="template-submit-button"
+        type="submit"
+        disabled={isSubmitting}
+      >
+        {submitLabel}
+      </button>
 
-      <div>
-        <label htmlFor="status">Estado</label>
+      <Link
+        className="template-cancel-button"
+        to="/templates"
+      >
+        Cancelar
+      </Link>
+    </div>
+  </div>
 
-        <select
-          id="status"
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-        >
-          <option value="DRAFT">Borrador</option>
-          <option value="READY">Lista</option>
-        </select>
-      </div>
+  <div className="template-description-field">
+    <label htmlFor="description">
+      Descripción (opcional)
+    </label>
 
-      <button type="submit">Crear plantilla</button>
-      
-      {message && <p>{message}</p>}
-    </form>
+    <textarea
+      id="description"
+      value={description}
+      onChange={(event) =>
+        setDescription(event.target.value)
+      }
+    />
+  </div>
+
+  <div className="template-editor-field">
+    <label>Contenido de la plantilla</label>
+
+    <TemplateEditor
+      initialHtml={htmlStructure}
+      onChange={handleHtmlChange}
+      contentError={errors.htmlStructure}
+      variableError={errors.variables}
+      campaignTitleError={errors.campaignTitle}
+      campaignContentError={errors.campaignContent}
+    />
+  </div>
+
+  {message && (
+  <div className="template-toast" role="alert">
+    {message}
+  </div>
+)}
+</form>
   );
 }
 

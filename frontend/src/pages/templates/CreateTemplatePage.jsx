@@ -1,16 +1,24 @@
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import TemplateForm from "../../components/templates/TemplateForm";
+import { createTemplate } from "../../services/templateService";
+import "../../styles/TemplateEditorPage.css";
 
 function CreateTemplatePage() {
-  return (
-    <main>
-      <Link to="/templates">
-        Volver a plantillas
-      </Link>
+  const navigate = useNavigate();
 
+  async function handleCreate(templateRequest) {
+    await createTemplate(templateRequest);
+    navigate("/templates");
+  }
+
+  return (
+    <main className="template-form-page">
       <h1>Crear plantilla</h1>
 
-      <TemplateForm />
+      <TemplateForm
+        onSubmit={handleCreate}
+        submitLabel="Crear plantilla"
+      />
     </main>
   );
 }

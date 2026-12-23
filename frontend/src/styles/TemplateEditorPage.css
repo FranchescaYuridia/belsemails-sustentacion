@@ -1,0 +1,39 @@
+.template-form-page {
+  min-height: 100vh;
+  padding: 32px 48px 60px;
+  background-color: #f7f7f7;
+}
+
+.template-form-page > h1 {
+  width: fit-content;
+  margin: 20px 0 35px;
+  padding: 12px 30px;
+  border-radius: 28px;
+  background-color: #3fc3c1;
+  color: white;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.template-form-page > a {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 22px;
+  background-color: #eeeeee;
+  color: #333333;
+  text-decoration: none;
+}
+
+.template-form-page > a:hover {
+  background-color: #dddddd;
+}
+
+.template-form-page .template-form {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 30px;
+  border-radius: 20px;
+  background-color: white;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+}

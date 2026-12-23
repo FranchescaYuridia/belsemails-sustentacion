@@ -2,21 +2,71 @@ spring:
   application:
     name: mailing-backend
 
-  #Aqui va la configuracion para mi base de datos de postgres
+  # Si no se indica otro perfil, se usa "local" (ver application-local.yaml, que NO se sube a git).
+  # En un servidor: SPRING_PROFILES_ACTIVE=prod
+  profiles:
+    default: local
+
+  # Configuracion de PostgreSQL. Los valores sensibles vienen de variables de entorno.
   datasource:
-    url: jdbc:postgresql://localhost:5432/BelseMailing
-    username: postgres
-    password: "fran123"
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/BelseMailing}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
+
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${SMTP_STARTTLS:false}
+      "[mail.smtp.starttls.required]": ${SMTP_STARTTLS:false}
+      "[mail.smtp.ssl.enable]": ${SMTP_SSL:false}
+      "[mail.smtp.ssl.checkserveridentity]": true
+      "[mail.smtp.connectiontimeout]": 10000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
 
   jpa:
-    # Hibernate traduce de java a sql
     hibernate:
-      #Data Definition Language. Son las instrucciones que modifican la estructura de una base
-      #Con esto le decimos que no cambie mis tablas
-      ddl-auto: update
-    show-sql: true
+      # "validate" solo comprueba que las entidades coincidan con las tablas.
+      # Ejecuta primero los scripts SQL de la instalación.
+      ddl-auto: validate
+    show-sql: false
 
 server:
   servlet:
     context-path: /api/v1
 
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-minutes: 30
+
+refresh-token:
+  expiration-days: 7
+  # La cookie solo viaja por HTTPS. En local se desactiva (application-local.yaml).
+  cookie-secure: ${COOKIE_SECURE:true}
+
+app:
+  cors:
+    # Lista separada por comas con los origenes del frontend permitidos.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+  delivery:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:belsemerch@example.test}
+    public-api-url: ${MAIL_PUBLIC_API_URL:http://localhost:8080/api/v1}
+    limit: ${MAIL_LIMIT:100}
+    window: ${MAIL_WINDOW:PT2H}
+    poll-delay-ms: ${MAIL_POLL_DELAY_MS:2000}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+app:
+  delivery:
+    from: ${MAIL_FROM}
+    public-api-url: ${MAIL_PUBLIC_API_URL}

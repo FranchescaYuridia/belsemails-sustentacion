@@ -1,0 +1,31 @@
+\set ON_ERROR_STOP on
+\if :{?user_role}
+\else
+    \set user_role SISTEMAS
+\endif
+\if :{?user_name}
+\else
+    \set user_name 'Administrador'
+\endif
+\prompt 'Correo de la cuenta: ' account_email
+\prompt 'Hash BCrypt de la contraseña: ' password_hash
+
+BEGIN;
+SELECT EXISTS (SELECT 1 FROM belse_role WHERE role_name = :'user_role')
+    AND length(:'password_hash') = 60 AND left(:'password_hash', 4) IN ('$2a$', '$2b$', '$2y$') AS valid
+\gset
+\if :valid
+    INSERT INTO belse_user (user_name, email, password_hash, role_id)
+    SELECT :'user_name', lower(trim(:'account_email')), :'password_hash', role_id
+    FROM belse_role WHERE role_name = :'user_role'
+    ON CONFLICT (email) DO NOTHING;
+
+    INSERT INTO sales_advisor (user_id, commercial_email)
+    SELECT u.user_id, u.email FROM belse_user u JOIN belse_role r USING (role_id)
+    WHERE u.email = lower(trim(:'account_email')) AND r.role_name IN ('ASESOR','ASESOR_COMERCIAL')
+    ON CONFLICT (user_id) DO NOTHING;
+    COMMIT;
+\else
+    ROLLBACK;
+    \echo 'El rol no existe o el hash no es válido.'
+\endif

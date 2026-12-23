@@ -1,0 +1,86 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+
+  width: 220px;
+  height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+
+  background-color: #dddddd;
+  color: #222222;
+}
+.sidebar-user {
+  padding: 28px 20px 50px;
+  text-align: center;
+}
+
+.sidebar-avatar {
+  font-size: 56px;
+}
+
+.sidebar-user p {
+  margin: 6px 0 0;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-nav a {
+  padding: 14px 32px;
+  color: #222222;
+  text-decoration: none;
+  font-size: 18px;
+}
+
+.sidebar-nav a:hover {
+  background-color: #cccccc;
+}
+
+.sidebar-nav a.active {
+  background-color: #bdbdbd;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 20px;
+}
+
+.sidebar-footer .logout-button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 10px 12px;
+
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+
+  color: #b42318;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.sidebar-footer .logout-button:hover {
+  background-color: #fbe4e4;
+  color: #8f1c13;
+}
+
+.sidebar-footer .logout-button:focus-visible {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
+}

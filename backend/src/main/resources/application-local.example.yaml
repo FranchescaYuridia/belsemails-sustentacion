@@ -1,0 +1,4 @@
+# Opcional. Guarda tu configuración local en application-local.yaml.
+# Define DB_PASSWORD y JWT_SECRET en el entorno de tu IDE o terminal.
+refresh-token:
+  cookie-secure: false
