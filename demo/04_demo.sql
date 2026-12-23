@@ -2,7 +2,7 @@ BEGIN;
 
 DO $$
 BEGIN
-    IF current_database() <> 'BelseMailsDemo' THEN
+    IF lower(current_database()) <> 'belsemailsdemo' THEN
         RAISE EXCEPTION 'Aplica estos datos solo en la base BelseMailsDemo.';
     END IF;
 END $$;
