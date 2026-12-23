@@ -16,7 +16,7 @@ FROM axllent/mailpit:v1.27 AS mailpit
 
 FROM eclipse-temurin:21-jre-jammy
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends nginx postgresql-client gettext-base ca-certificates curl \
+    && apt-get install -y --no-install-recommends nginx postgresql-client gettext-base ca-certificates curl python3 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=mailpit /mailpit /usr/local/bin/mailpit
 COPY --from=backend /backend/target/mailing-backend-0.0.1-SNAPSHOT.jar /app/app.jar
@@ -25,7 +25,8 @@ COPY backend/db /opt/belse/db
 COPY demo/04_demo.sql /opt/belse/db/04_demo.sql
 COPY deploy/nginx.conf.template /etc/nginx/nginx.conf.template
 COPY deploy/start.sh /app/start.sh
-RUN chmod +x /app/start.sh /usr/local/bin/mailpit
+COPY deploy/smtp_guard.py /app/smtp_guard.py
+RUN chmod +x /app/start.sh /usr/local/bin/mailpit /app/smtp_guard.py
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC"
 EXPOSE 10000
 CMD ["/app/start.sh"]

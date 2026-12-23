@@ -70,10 +70,21 @@ fi
 
 export MP_WEBROOT=/bandeja/
 export MP_UI_BIND_ADDR=127.0.0.1:8025
-export MP_SMTP_BIND_ADDR=127.0.0.1:1025
-export MP_VERBOSE=true
+export MP_SMTP_BIND_ADDR=unix:/tmp/mailpit-smtp.sock:666
 mailpit >/tmp/mailpit.log 2>&1 &
-tail -n +1 -F /tmp/mailpit.log &
+
+i=0
+until [ -S /tmp/mailpit-smtp.sock ]; do
+  i=$((i + 1))
+  if [ "$i" -gt 30 ]; then
+    echo "Mailpit no abrió el socket SMTP."
+    cat /tmp/mailpit.log
+    exit 1
+  fi
+  sleep 1
+done
+
+python3 /app/smtp_guard.py >/tmp/smtp-guard.log 2>&1 &
 
 # Render exige un puerto abierto enseguida. El panel puede servirse mientras arranca Java.
 envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
