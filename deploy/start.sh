@@ -73,18 +73,28 @@ export MP_UI_BIND_ADDR=127.0.0.1:8025
 export MP_SMTP_BIND_ADDR=127.0.0.1:1025
 mailpit >/tmp/mailpit.log 2>&1 &
 
+# Render exige un puerto abierto enseguida. El panel puede servirse mientras arranca Java.
+envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+nginx -g 'daemon off;' &
+nginx_pid=$!
+
 java -jar /app/app.jar >/tmp/backend.log 2>&1 &
 backend_pid=$!
+tail -n +1 -F /tmp/backend.log &
 
 i=0
-until curl -fsS "http://127.0.0.1:8080/api/v1/auth/login" >/dev/null 2>&1 || grep -q "Started MailingBackendApplication" /tmp/backend.log; do
+until grep -q "Started MailingBackendApplication" /tmp/backend.log || curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:8080/api/v1/auth/login" | grep -Eq '^[0-9]{3}$'; do
   if ! kill -0 "$backend_pid" 2>/dev/null; then
     echo "El backend se detuvo al arrancar."
     cat /tmp/backend.log
     exit 1
   fi
+  if ! kill -0 "$nginx_pid" 2>/dev/null; then
+    echo "Nginx se detuvo al arrancar."
+    exit 1
+  fi
   i=$((i + 1))
-  if [ "$i" -gt 60 ]; then
+  if [ "$i" -gt 180 ]; then
     echo "El backend no arrancó a tiempo."
     cat /tmp/backend.log
     exit 1
@@ -92,5 +102,5 @@ until curl -fsS "http://127.0.0.1:8080/api/v1/auth/login" >/dev/null 2>&1 || gre
   sleep 2
 done
 
-envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
-exec nginx -g 'daemon off;'
+echo "Backend listo."
+wait "$nginx_pid"
