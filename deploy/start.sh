@@ -71,7 +71,9 @@ fi
 export MP_WEBROOT=/bandeja/
 export MP_UI_BIND_ADDR=127.0.0.1:8025
 export MP_SMTP_BIND_ADDR=127.0.0.1:1025
+export MP_VERBOSE=true
 mailpit >/tmp/mailpit.log 2>&1 &
+tail -n +1 -F /tmp/mailpit.log &
 
 # Render exige un puerto abierto enseguida. El panel puede servirse mientras arranca Java.
 envsubst '${PORT}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
